@@ -1,14 +1,14 @@
+import { relations } from "drizzle-orm";
 import {
-  pgTable,
-  uuid,
-  text,
-  integer,
-  timestamp,
   boolean,
+  integer,
   jsonb,
   pgEnum,
+  pgTable,
+  text,
+  timestamp,
+  uuid,
 } from "drizzle-orm/pg-core";
-import { relations } from "drizzle-orm";
 
 // Enums
 export const invitationStatusEnum = pgEnum("invitation_status", [
@@ -24,7 +24,7 @@ export const tableShapeEnum = pgEnum("table_shape", [
   "rectangular",
 ]);
 
-export const userRoleEnum = pgEnum("user_role", ["admin", "reception"]);
+export const userRoleEnum = pgEnum("user_role", ["admin", "reception", "viewer"]);
 
 // ========== EVENTS ==========
 export const events = pgTable("events", {
@@ -42,6 +42,10 @@ export const events = pgTable("events", {
   isActive: boolean("is_active").default(true).notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  salonWidth: integer("salon_width").default(1200),
+  salonHeight: integer("salon_height").default(800),
+  imageUrl: text("image_url"),
+primaryColor: text("primary_color").default("#4f46e5"), // Indigo por defecto
 });
 
 // ========== TABLES ==========
@@ -54,8 +58,8 @@ export const tables = pgTable("tables", {
   section: text("section"), // "Poniente", "Jardín"
   capacity: integer("capacity").notNull(),
   shape: tableShapeEnum("shape").default("round"),
-  positionX: integer("position_x"),
-  positionY: integer("position_y"),
+  positionX: integer("position_x").default(100),
+positionY: integer("position_y").default(100),
   notes: text("notes"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
@@ -86,6 +90,7 @@ export const users = pgTable("users", {
   username: text("username").notNull().unique(),
   passwordHash: text("password_hash").notNull(),
   role: userRoleEnum("role").default("reception").notNull(),
+  name: text("name"),                          // ← Nuevo campo
   eventId: uuid("event_id").references(() => events.id),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
