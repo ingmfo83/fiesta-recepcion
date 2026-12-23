@@ -119,3 +119,13 @@ export const invitationsRelations = relations(invitations, ({ one }) => ({
     references: [tables.id],
   }),
 }));
+
+export const markers = pgTable("markers", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  eventId: uuid("event_id").references(() => events.id).notNull(),
+  type: text("type").notNull(),
+  label: text("label").notNull(),
+  positionX: integer("position_x").default(100),
+  positionY: integer("position_y").default(100),
+  createdAt: timestamp("created_at").defaultNow(),
+});

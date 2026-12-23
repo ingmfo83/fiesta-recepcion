@@ -4,7 +4,13 @@ import { useState } from "react";
 import { createInvitation, type ActionResult } from "./actions";
 
 type Event = { id: string; name: string };
-type Table = { id: string; name: string; section: string | null; capacity: number };
+type Table = { 
+  id: string; 
+  name: string; 
+  section: string | null; 
+  capacity: number;
+  eventId: string;   // Necesario para filtrar
+};
 
 export default function InvitationForm({
   events,
@@ -15,6 +21,12 @@ export default function InvitationForm({
 }) {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [selectedEventId, setSelectedEventId] = useState("");
+
+  // Filtrar mesas según el evento seleccionado
+  const filteredTables = selectedEventId
+    ? tables.filter((table) => table.eventId === selectedEventId)
+    : [];
 
   async function handleSubmit(formData: FormData) {
     setLoading(true);
@@ -45,6 +57,8 @@ export default function InvitationForm({
           name="eventId"
           id="eventId"
           required
+          value={selectedEventId}
+          onChange={(e) => setSelectedEventId(e.target.value)}
           className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500"
         >
           <option value="">Selecciona un evento</option>
@@ -102,7 +116,7 @@ export default function InvitationForm({
         />
       </div>
 
-      {/* Mesa */}
+      {/* Mesa (filtrada por evento) */}
       <div>
         <label htmlFor="tableId" className="block text-sm font-medium text-gray-700">
           Mesa asignada *
@@ -111,10 +125,13 @@ export default function InvitationForm({
           name="tableId"
           id="tableId"
           required
-          className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500"
+          disabled={!selectedEventId}
+          className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 disabled:bg-gray-100"
         >
-          <option value="">Selecciona una mesa</option>
-          {tables.map((table) => (
+          <option value="">
+            {selectedEventId ? "Selecciona una mesa" : "Primero selecciona un evento"}
+          </option>
+          {filteredTables.map((table) => (
             <option key={table.id} value={table.id}>
               {table.name} — {table.section || "Sin sección"} (Capacidad: {table.capacity})
             </option>

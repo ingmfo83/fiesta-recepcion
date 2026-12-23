@@ -13,13 +13,10 @@ export async function updateSalonSize(formData: FormData) {
 
   if (!eventId || !salonWidth || !salonHeight) return;
 
-  await db
-    .update(events)
-    .set({
-      salonWidth,
-      salonHeight,
-    })
-    .where(eq(events.id, eventId));
+  await db.update(events).set({
+  salonWidth: Number(formData.get("salonWidth")),
+  salonHeight: Number(formData.get("salonHeight")),
+}).where(eq(events.id, eventId));
 
   revalidatePath("/mapa-editor");
   revalidatePath("/mapa-sillas");

@@ -1,144 +1,58 @@
 import { db } from "@/db";
-import { events, invitations, tables } from "@/db/schema";
+import { events, tables } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
 import { eq, sql } from "drizzle-orm";
 import Link from "next/link";
-import { Suspense } from "react";
 
-async function TablesWithSeats() {
+export default async function MapSeatsIndexPage() {
   const user = await getCurrentUser();
   const isAdmin = user?.role === "admin";
 
   let query = db
     .select({
-      id: tables.id,
-      name: tables.name,
-      section: tables.section,
-      capacity: tables.capacity,
-      shape: tables.shape,
-      positionX: tables.positionX,
-      positionY: tables.positionY,
-      eventName: events.name,
-      occupied: sql<number>`COALESCE(SUM(CASE WHEN ${invitations.status} = 'checked_in' THEN ${invitations.partySize} ELSE 0 END), 0)`.as("occupied"),
-      assigned: sql<number>`COALESCE(SUM(CASE WHEN ${invitations.status} != 'cancelled' THEN ${invitations.partySize} ELSE 0 END), 0)`.as("assigned"),
+      id: events.id,
+      name: events.name,
+      tableCount: sql<number>`COUNT(${tables.id})`.as("table_count"),
     })
-    .from(tables)
-    .leftJoin(events, eq(tables.eventId, events.id))
-    .leftJoin(invitations, eq(invitations.tableId, tables.id))
-    .groupBy(tables.id, events.name);
+    .from(events)
+    .leftJoin(tables, eq(tables.eventId, events.id))
+    .groupBy(events.id);
 
+  // Si no es admin, solo mostrar su evento
   if (!isAdmin && user?.eventId) {
-    query = query.where(eq(tables.eventId, user.eventId));
+    query = query.where(eq(events.id, user.eventId));
   }
 
-  const allTables = await query.orderBy(tables.name);
+  const eventsList = await query.orderBy(events.name);
 
-  // Agrupar por evento
-  const tablesByEvent: Record<string, typeof allTables> = {};
-  allTables.forEach((table) => {
-    const eventName = table.eventName || "Sin evento";
-    if (!tablesByEvent[eventName]) tablesByEvent[eventName] = [];
-    tablesByEvent[eventName].push(table);
-  });
-
-  return (
-    <div className="space-y-16">
-      {Object.entries(tablesByEvent).map(([eventName, eventTables]) => (
-        <div key={eventName}>
-          <h2 className="text-2xl font-bold text-gray-900 mb-6 pb-2 border-b">
-            {eventName}
-          </h2>
-
-          <div
-            className="relative bg-gray-50 border-2 border-dashed border-gray-300 rounded-xl overflow-auto"
-            style={{ height: 900 }}
-          >
-            {eventTables.map((table) => {
-              const occupied = Number(table.occupied || 0);
-              const assigned = Number(table.assigned || 0);
-              const available = table.capacity - assigned;
-
-              // Generar estado de cada silla
-              const seats = Array.from({ length: table.capacity }, (_, i) => {
-                if (i < occupied) return "occupied";
-                if (i < assigned) return "assigned";
-                return "available";
-              });
-
-              const x = table.positionX ?? 200;
-              const y = table.positionY ?? 200;
-
-              return (
-                <div
-                  key={table.id}
-                  className="absolute"
-                  style={{ left: x, top: y, transform: "translate(-50%, -50%)" }}
-                >
-                  <div className="relative" style={{ width: 260, height: 260 }}>
-                    {/* Sillas alrededor */}
-                    {seats.map((status, index) => {
-                      const angle = (index / table.capacity) * 2 * Math.PI - Math.PI / 2;
-                      const radius = 110;
-                      const seatX = Math.cos(angle) * radius;
-                      const seatY = Math.sin(angle) * radius;
-
-                      return (
-                        <div
-                          key={index}
-                          className={`absolute w-7 h-7 rounded-full border-2 flex items-center justify-center text-[10px] font-medium ${
-                            status === "occupied"
-                              ? "bg-red-500 border-red-600 text-white"
-                              : status === "assigned"
-                              ? "bg-yellow-400 border-yellow-500 text-yellow-900"
-                              : "bg-green-400 border-green-500 text-green-900"
-                          }`}
-                          style={{
-                            left: `calc(50% + ${seatX}px - 14px)`,
-                            top: `calc(50% + ${seatY}px - 14px)`,
-                          }}
-                          title={`Silla ${index + 1}`}
-                        >
-                          {index + 1}
-                        </div>
-                      );
-                    })}
-
-                    {/* Mesa central */}
-                    <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-24 h-24 rounded-full bg-white border-4 border-gray-300 flex flex-col items-center justify-center text-center shadow">
-                      <div className="text-sm font-semibold">{table.name}</div>
-                      <div className="text-xs text-gray-500">{occupied}/{table.capacity}</div>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      ))}
-
-      {allTables.length === 0 && (
-        <div className="text-center py-20 text-gray-500">No hay mesas para mostrar</div>
-      )}
-    </div>
-  );
-}
-
-export default function MapSeatsPage() {
   return (
     <div>
-      <div className="flex justify-between items-center mb-8">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">Mapa de Sillas</h1>
-          <p className="text-gray-600">Rojo = Ingresó · Amarillo = Asignado · Verde = Libre</p>
-        </div>
-        <Link href="/ocupacion" className="text-sm text-indigo-600 hover:underline">
-          Ver ocupación
-        </Link>
+      <div className="mb-8">
+        <h1 className="text-2xl font-bold text-gray-900">Mapa de Sillas</h1>
+        <p className="text-gray-600">Selecciona un evento para ver la ocupación de sillas</p>
       </div>
 
-      <Suspense fallback={<div className="text-center py-20 text-gray-500">Cargando mapa...</div>}>
-        <TablesWithSeats />
-      </Suspense>
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {eventsList.map((event) => (
+          <Link
+            key={event.id}
+            href={`/mapa-sillas/${event.id}`}
+            className="block bg-white rounded-lg shadow p-6 hover:shadow-md transition-shadow border"
+          >
+            <h2 className="text-lg font-semibold text-gray-900">{event.name}</h2>
+            <p className="text-sm text-gray-500 mt-1">
+              {event.tableCount} mesa{Number(event.tableCount) !== 1 ? "s" : ""}
+            </p>
+            <div className="mt-4 text-sm text-indigo-600 font-medium">
+              Ver mapa de sillas →
+            </div>
+          </Link>
+        ))}
+      </div>
+
+      {eventsList.length === 0 && (
+        <div className="text-center py-12 text-gray-500">No hay eventos disponibles.</div>
+      )}
     </div>
   );
 }

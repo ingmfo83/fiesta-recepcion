@@ -6,7 +6,18 @@ import InvitationForm from "./form";
 
 async function InvitationFormWithData() {
   const allEvents = await db.select().from(events).orderBy(asc(events.name));
-  const allTables = await db.select().from(tables).orderBy(asc(tables.name));
+  //const allTables = await db.select().from(tables).orderBy(asc(tables.name));
+  const allTables = await db
+  .select({
+    id: tables.id,
+    name: tables.name,
+    section: tables.section,
+    capacity: tables.capacity,
+    eventId: tables.eventId,   // ← Agregar esta línea
+  })
+  .from(tables)
+  .orderBy(tables.name);
+
 
   return <InvitationForm events={allEvents} tables={allTables} />;
 }
