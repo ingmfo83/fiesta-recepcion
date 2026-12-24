@@ -102,7 +102,7 @@ export default function MapEditor({
         }}
       >
         {/* Mesas */}
-        {tables.map((table) => (
+        {tables.map((table, index) => (
           <div
             key={table.id}
             onMouseDown={(e) => handleMouseDown(e, table.id)}

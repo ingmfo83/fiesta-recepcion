@@ -6,6 +6,8 @@ import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
+import { invitations } from "@/db/schema";
+
 export async function updateTable(formData: FormData) {
   const id = formData.get("id") as string;
   const name = formData.get("name") as string;

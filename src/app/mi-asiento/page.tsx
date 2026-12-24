@@ -67,10 +67,10 @@ export default function MiAsientoPage() {
                         y: t.positionY || 100,
                     }));
 
-                    const minX = Math.min(...positions.map(p => p.x));
-                    const maxX = Math.max(...positions.map(p => p.x));
-                    const minY = Math.min(...positions.map(p => p.y));
-                    const maxY = Math.max(...positions.map(p => p.y));
+                    const minX = Math.min(...positions.map((p: any) => p.x));
+                    const maxX = Math.max(...positions.map((p: any) => p.x));
+                    const minY = Math.min(...positions.map((p: any) => p.y));
+                    const maxY = Math.max(...positions.map((p: any) => p.y));
 
                     const rangeX = maxX - minX || 1;
                     const rangeY = maxY - minY || 1;

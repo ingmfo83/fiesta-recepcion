@@ -8,7 +8,7 @@ export default async function InvitationsIndexPage() {
   const user = await getCurrentUser();
   const isAdmin = user?.role === "admin";
 
-  let query = db
+  const baseQuery = db
     .select({
       id: events.id,
       name: events.name,
@@ -18,11 +18,16 @@ export default async function InvitationsIndexPage() {
     .leftJoin(invitations, eq(invitations.eventId, events.id))
     .groupBy(events.id);
 
-  if (!isAdmin && user?.eventId) {
-    query = query.where(eq(events.id, user.eventId));
-  }
+  //if (!isAdmin && user?.eventId) {
+  //  query = query.where(eq(events.id, user.eventId));
+  //}
 
-  const eventsList = await query.orderBy(events.name);
+  // const eventsList = await query.orderBy(events.name);
+
+  const result = await (isAdmin || !user?.eventId
+  ? baseQuery.orderBy(events.name)
+  : baseQuery.where(eq(events.id, user.eventId))
+);
 
   return (
     <div>
