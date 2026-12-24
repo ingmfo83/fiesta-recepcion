@@ -18,16 +18,10 @@ export default async function InvitationsIndexPage() {
     .leftJoin(invitations, eq(invitations.eventId, events.id))
     .groupBy(events.id);
 
-  //if (!isAdmin && user?.eventId) {
-  //  query = query.where(eq(events.id, user.eventId));
-  //}
-
-  // const eventsList = await query.orderBy(events.name);
-
-  const result = await (isAdmin || !user?.eventId
-  ? baseQuery.orderBy(events.name)
-  : baseQuery.where(eq(events.id, user.eventId))
-);
+  const eventsList = await (isAdmin || !user?.eventId
+    ? baseQuery.orderBy(events.name)
+    : baseQuery.where(eq(events.id, user.eventId)).orderBy(events.name)
+  );
 
   return (
     <div>
@@ -55,7 +49,9 @@ export default async function InvitationsIndexPage() {
             <p className="text-sm text-gray-500 mt-1">
               {event.invitationCount} invitación{Number(event.invitationCount) !== 1 ? "es" : ""}
             </p>
-            <div className="mt-4 text-sm text-indigo-600 font-medium">Ver invitaciones →</div>
+            <div className="mt-4 text-sm text-indigo-600 font-medium">
+              Ver invitaciones →
+            </div>
           </Link>
         ))}
       </div>
