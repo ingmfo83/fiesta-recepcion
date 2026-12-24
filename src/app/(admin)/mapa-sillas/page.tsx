@@ -18,23 +18,16 @@ export default async function MapSeatsIndexPage() {
     .leftJoin(tables, eq(tables.eventId, events.id))
     .groupBy(events.id);
 
-  // Si no es admin, solo mostrar su evento
-  //if (!isAdmin && user?.eventId) {
-  //  query = query.where(eq(events.id, user.eventId));
- // }
-
-  // const eventsList = await query.orderBy(events.name);
-
-  const result = await (isAdmin || !user?.eventId
-  ? baseQuery.orderBy(1)
-  : baseQuery.where(eq(events.id, user.eventId))
-);
+  const eventsList = await (isAdmin || !user?.eventId
+    ? baseQuery.orderBy(events.name)
+    : baseQuery.where(eq(events.id, user.eventId)).orderBy(events.name)
+  );
 
   return (
     <div>
       <div className="mb-8">
         <h1 className="text-2xl font-bold text-gray-900">Mapa de Sillas</h1>
-        <p className="text-gray-600">Selecciona un evento para ver la ocupación de sillas</p>
+        <p className="text-gray-600">Selecciona un evento</p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -42,21 +35,19 @@ export default async function MapSeatsIndexPage() {
           <Link
             key={event.id}
             href={`/mapa-sillas/${event.id}`}
-            className="block bg-white rounded-lg shadow p-6 hover:shadow-md transition-shadow border"
+            className="block bg-white rounded-lg shadow p-6 hover:shadow-md transition border"
           >
             <h2 className="text-lg font-semibold text-gray-900">{event.name}</h2>
             <p className="text-sm text-gray-500 mt-1">
               {event.tableCount} mesa{Number(event.tableCount) !== 1 ? "s" : ""}
             </p>
-            <div className="mt-4 text-sm text-indigo-600 font-medium">
-              Ver mapa de sillas →
-            </div>
+            <div className="mt-4 text-sm text-indigo-600 font-medium">Ver mapa →</div>
           </Link>
         ))}
       </div>
 
       {eventsList.length === 0 && (
-        <div className="text-center py-12 text-gray-500">No hay eventos disponibles.</div>
+        <div className="text-center py-12 text-gray-500">No hay eventos.</div>
       )}
     </div>
   );

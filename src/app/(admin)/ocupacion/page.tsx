@@ -18,16 +18,10 @@ export default async function OccupancyIndexPage() {
     .leftJoin(tables, eq(tables.eventId, events.id))
     .groupBy(events.id);
 
- // if (!isAdmin && user?.eventId) {
- //   query = query.where(eq(events.id, user.eventId));
-  //}
-
-  //const eventsList = await query.orderBy(events.name);
-
-  const result = await (isAdmin || !user?.eventId
-  ? baseQuery.orderBy(1)
-  : baseQuery.where(eq(events.id, user.eventId))
-);
+  const eventsList = await (isAdmin || !user?.eventId
+    ? baseQuery.orderBy(events.name)
+    : baseQuery.where(eq(events.id, user.eventId)).orderBy(events.name)
+  );
 
   return (
     <div>
