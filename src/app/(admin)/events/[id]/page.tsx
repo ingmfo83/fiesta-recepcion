@@ -5,10 +5,12 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { updateEvent } from "../actions";
 
-async function EditEventForm({ id }: { id: string }) {
+async function EditEventContent({ id }: { id: string }) {
   const [event] = await db.select().from(events).where(eq(events.id, id));
 
-  if (!event) notFound();
+  if (!event) {
+    notFound();
+  }
 
   return (
     <form action={updateEvent} className="bg-white rounded-lg shadow p-6 space-y-5 max-w-xl">
@@ -41,9 +43,9 @@ async function EditEventForm({ id }: { id: string }) {
         )}
       </div>
 
-      <div className="flex items-center">
+      <div className="flex items-center gap-2">
         <input type="checkbox" name="isActive" id="isActive" defaultChecked={event.isActive} />
-        <label htmlFor="isActive" className="ml-2 text-sm text-gray-700">Evento activo</label>
+        <label htmlFor="isActive" className="text-sm text-gray-700">Evento activo</label>
       </div>
 
       <button type="submit" className="px-4 py-2 bg-indigo-600 text-white rounded-md text-sm">
@@ -63,8 +65,8 @@ export default async function EditEventPage({
   return (
     <div>
       <h1 className="text-2xl font-bold mb-6">Editar Evento</h1>
-      <Suspense fallback={<div className="text-gray-500">Cargando evento...</div>}>
-        <EditEventForm id={id} />
+      <Suspense fallback={<div className="text-gray-500 py-8">Cargando evento...</div>}>
+        <EditEventContent id={id} />
       </Suspense>
     </div>
   );
