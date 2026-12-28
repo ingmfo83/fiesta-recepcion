@@ -4,6 +4,8 @@ import { getCurrentUser } from "@/lib/auth";
 import { eq, sql } from "drizzle-orm";
 import Link from "next/link";
 
+export const dynamic = "force-dynamic";
+
 export default async function InvitationsIndexPage() {
   const user = await getCurrentUser();
   const isAdmin = user?.role === "admin";

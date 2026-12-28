@@ -4,6 +4,8 @@ import { count, eq } from "drizzle-orm";
 import Link from "next/link";
 import { Suspense } from "react";
 
+export const dynamic = "force-dynamic";
+
 async function DashboardStats() {
   const [eventsCount] = await db.select({ value: count() }).from(events);
   const [tablesCount] = await db.select({ value: count() }).from(tables);
