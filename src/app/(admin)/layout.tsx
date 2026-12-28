@@ -4,6 +4,9 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
+export const dynamic = "force-dynamic";
+
+
 async function AdminNav() {
   const cookieStore = await cookies();
   const role = cookieStore.get("user_role")?.value;
