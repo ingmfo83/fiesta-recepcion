@@ -7,6 +7,7 @@ import { updateEvent } from "../actions";
 
 async function EditEventForm({ id }: { id: string }) {
   const [event] = await db.select().from(events).where(eq(events.id, id));
+
   if (!event) notFound();
 
   return (
@@ -15,41 +16,54 @@ async function EditEventForm({ id }: { id: string }) {
 
       <div>
         <label className="block text-sm font-medium text-gray-700">Nombre</label>
-        <input name="name" defaultValue={event.name} required className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2" />
+        <input
+          name="name"
+          defaultValue={event.name}
+          required
+          className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2"
+        />
       </div>
 
       <div>
         <label className="block text-sm font-medium text-gray-700">Ubicación</label>
-        <input name="location" defaultValue={event.location || ""} className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2" />
+        <input
+          name="location"
+          defaultValue={event.location || ""}
+          className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2"
+        />
       </div>
 
       <div>
         <label className="block text-sm font-medium text-gray-700">Imagen del evento</label>
         <input type="file" name="image" accept="image/*" className="mt-1 block w-full text-sm" />
         {event.imageUrl && (
-          <img src={event.imageUrl} alt="Actual" className="mt-2 h-20 object-contain" />
+          <img src={event.imageUrl} alt="Imagen actual" className="mt-2 h-20 object-contain" />
         )}
       </div>
 
       <div className="flex items-center">
         <input type="checkbox" name="isActive" id="isActive" defaultChecked={event.isActive} />
-        <label htmlFor="isActive" className="ml-2 text-sm">Evento activo</label>
+        <label htmlFor="isActive" className="ml-2 text-sm text-gray-700">Evento activo</label>
       </div>
 
-      <button type="submit" className="px-4 py-2 bg-indigo-600 text-white rounded-md">
+      <button type="submit" className="px-4 py-2 bg-indigo-600 text-white rounded-md text-sm">
         Guardar cambios
       </button>
     </form>
   );
 }
 
-export default async function EditEventPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function EditEventPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
   const { id } = await params;
 
   return (
     <div>
       <h1 className="text-2xl font-bold mb-6">Editar Evento</h1>
-      <Suspense fallback={<div>Cargando...</div>}>
+      <Suspense fallback={<div className="text-gray-500">Cargando evento...</div>}>
         <EditEventForm id={id} />
       </Suspense>
     </div>
