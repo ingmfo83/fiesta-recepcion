@@ -4,6 +4,8 @@ import { asc } from "drizzle-orm";
 import { Suspense } from "react";
 import InvitationForm from "./form";
 
+export const dynamic = "force-dynamic";
+
 async function InvitationFormWithData() {
   const allEvents = await db.select().from(events).orderBy(asc(events.name));
   //const allTables = await db.select().from(tables).orderBy(asc(tables.name));
