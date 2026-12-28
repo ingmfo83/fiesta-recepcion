@@ -1,9 +1,10 @@
 import { db } from "@/db";
 import { events } from "@/db/schema";
-import { Suspense } from "react";
 import { updateSalonSize } from "./actions";
 
-async function ConfigContent() {
+export const dynamic = "force-dynamic";
+
+export default async function ConfiguracionPage() {
   const [event] = await db.select().from(events).limit(1);
 
   if (!event) {
@@ -52,13 +53,5 @@ async function ConfigContent() {
         </button>
       </form>
     </div>
-  );
-}
-
-export default function ConfiguracionPage() {
-  return (
-    <Suspense fallback={<div className="p-8 text-gray-500">Cargando configuración...</div>}>
-      <ConfigContent />
-    </Suspense>
   );
 }
