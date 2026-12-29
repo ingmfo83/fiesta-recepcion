@@ -7,7 +7,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
 export async function login(formData: FormData) {
-  console.log("DB URL starts with:", process.env.DATABASE_URL?.substring(0, 30));
+  console.log("DB URL starts with:", process.env.DATABASE_URL?.substring(0, 40));
 
   const username = formData.get("username") as string;
   const password = formData.get("password") as string;
@@ -24,6 +24,7 @@ export async function login(formData: FormData) {
     cookieStore.set("user_role", user.role, { httpOnly: true, path: "/" });
   } catch (error) {
     console.error("Login error:", error);
+    console.error("Error message:", error instanceof Error ? error.message : String(error));
     return { error: "Error de conexión" };
   }
 
