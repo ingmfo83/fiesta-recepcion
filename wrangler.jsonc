@@ -1,0 +1,22 @@
+{
+  "name": "fiesta-recepcion",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-17",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [
+    { "binding": "WORKER_SELF_REFERENCE", "service": "fiesta-recepcion" }
+  ],
+  "images": { "binding": "IMAGES" },
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "527e355b5c1641e2a54e15d4b443fbe3"
+    }
+  ]
+}

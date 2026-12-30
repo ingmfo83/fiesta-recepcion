@@ -4,24 +4,21 @@ import * as schema from "./schema";
 
 // Contexto que OpenNext crea para cada petición en Cloudflare.
 // En tu computadora (npm run dev) no existe.
-type CfContext = { env?: Record<string, unknown> };
+type CfContext = {
+  env?: { HYPERDRIVE?: { connectionString: string } };
+};
 
 function getCfContext(): CfContext | undefined {
   return (globalThis as any)[Symbol.for("__cloudflare-context__")];
 }
 
-function createDb(url: string | undefined, inWorker: boolean) {
-  if (!url) {
-    throw new Error(
-      "Falta DATABASE_URL. En Cloudflare agrégala en 'Runtime variables and secrets'."
-    );
-  }
-
+function createDb(url: string, inWorker: boolean) {
   const isLocal = url.includes("localhost") || url.includes("127.0.0.1");
 
   const client = postgres(url, {
-    prepare: false, // Requerido por el pooler de Supabase (puerto 6543)
-    ssl: isLocal ? false : "require",
+    prepare: false,
+    // Hyperdrive se encarga del cifrado hacia Supabase
+    ssl: inWorker || isLocal ? false : "require",
     max: inWorker ? 5 : 10,
     fetch_types: false,
     connect_timeout: 15,
@@ -38,20 +35,25 @@ let localDb: Db | undefined;
 function getDb(): Db {
   const ctx = getCfContext();
 
-  // Cloudflare: una conexión nueva por petición
+  // Cloudflare: una conexión nueva por petición a través de Hyperdrive
   if (ctx) {
     let instance = perRequest.get(ctx);
     if (!instance) {
-      const url = (ctx.env?.DATABASE_URL as string) || process.env.DATABASE_URL;
+      const url = ctx.env?.HYPERDRIVE?.connectionString;
+      if (!url) {
+        throw new Error("Falta el binding HYPERDRIVE en wrangler.jsonc");
+      }
       instance = createDb(url, true);
       perRequest.set(ctx, instance);
     }
     return instance;
   }
 
-  // Local: una sola conexión compartida
+  // Local: usa DATABASE_URL de .env.local
   if (!localDb) {
-    localDb = createDb(process.env.DATABASE_URL, false);
+    const url = process.env.DATABASE_URL;
+    if (!url) throw new Error("Falta DATABASE_URL en .env.local");
+    localDb = createDb(url, false);
   }
   return localDb;
 }

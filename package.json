@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",
+    "@opennextjs/cloudflare": "^1.21.2",
     "@supabase/supabase-js": "^2.121.0",
     "bcryptjs": "^3.0.3",
     "clsx": "^2.1.1",
@@ -21,7 +22,7 @@
     "formidable": "^3.5.4",
     "html5-qrcode": "^2.3.9",
     "lucide-react": "^1.89.0",
-    "next": "16.5.0",
+    "next": "^16.5.3",
     "postgres": "^4.4.0",
     "qrcode": "^1.5.4",
     "qrcode.react": "^4.2.0",
@@ -42,9 +43,10 @@
     "dotenv": "^18.0.10",
     "drizzle-kit": "^0.31.11",
     "eslint": "^10",
-    "eslint-config-next": "16.5.0",
+    "eslint-config-next": "^16.5.3",
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.15",
-    "typescript": "^5"
+    "typescript": "^5",
+    "wrangler": "^4.177.0"
   }
 }
