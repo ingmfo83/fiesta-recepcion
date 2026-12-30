@@ -1,6 +1,8 @@
 "use server";
 
-import { getSupabase } from "@/db/supabase";
+import { db } from "@/db";
+import { users } from "@/db/schema";
+import { eq } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
@@ -9,23 +11,21 @@ export async function login(formData: FormData) {
   const password = formData.get("password") as string;
 
   try {
-    const supabase = getSupabase();
-    const { data, error } = await supabase
-      .from("users")
-      .select("*")
-      .eq("username", username)
-      .single();
+    const [user] = await db.select().from(users).where(eq(users.username, username));
 
-    if (error || !data || data.password_hash !== password) {
+    if (!user || user.passwordHash !== password) {
       return { error: "Usuario o contraseña incorrectos" };
     }
 
     const cookieStore = await cookies();
-    cookieStore.set("user_id", data.id, { httpOnly: true, path: "/" });
-    cookieStore.set("user_role", data.role, { httpOnly: true, path: "/" });
-  } catch (error) {
-    console.error("Login error:", error);
-    return { error: "Error de conexión" };
+    cookieStore.set("user_id", user.id, { httpOnly: true, path: "/" });
+    cookieStore.set("user_role", user.role, { httpOnly: true, path: "/" });
+  } catch (error: any) {
+    // Drizzle guarda la causa real dentro de error.cause
+    const cause = error?.cause ?? error;
+    const detail = `${cause?.code ?? ""} ${cause?.message || String(cause)}`.trim();
+    console.error("Login error causa: " + detail);
+    return { error: "Error de conexión: " + detail };
   }
 
   redirect("/dashboard");
