@@ -1,6 +1,6 @@
 "use server";
 
-import { supabase } from "@/db/supabase";
+import { getSupabase } from "@/db/supabase";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
@@ -9,6 +9,7 @@ export async function login(formData: FormData) {
   const password = formData.get("password") as string;
 
   try {
+    const supabase = getSupabase();
     const { data, error } = await supabase
       .from("users")
       .select("*")
