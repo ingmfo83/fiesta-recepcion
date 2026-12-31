@@ -1,11 +1,11 @@
 import { logout } from "@/app/login/actions";
+import AppNav from "@/components/app-nav";
+import UiEnhancer from "@/components/ui-enhancer";
 import { cookies } from "next/headers";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 export const dynamic = "force-dynamic";
-
 
 async function AdminNav() {
   const cookieStore = await cookies();
@@ -19,37 +19,32 @@ async function AdminNav() {
   const isReception = role === "reception" || isAdmin;
   const isViewer = role === "viewer" || isReception;
 
+  const links = [
+    { href: "/dashboard", label: "Dashboard", show: true },
+    { href: "/events", label: "Eventos", show: isAdmin },
+    { href: "/tables", label: "Mesas", show: isAdmin },
+    { href: "/invitations", label: "Invitaciones", show: isReception },
+    { href: "/ocupacion", label: "Ocupación", show: isViewer },
+    { href: "/mapa-sillas", label: "Sillas", show: isViewer },
+    { href: "/mapa-editor", label: "Editor", show: isAdmin },
+    { href: "/configuracion", label: "Configuración", show: isAdmin },
+    { href: "/usuarios", label: "Usuarios", show: isAdmin },
+    { href: "/scan", label: "Escáner", show: isReception },
+  ]
+    .filter((l) => l.show)
+    .map(({ href, label }) => ({ href, label }));
+
   return (
-    <header className="bg-white border-b">
-      <div className="max-w-7xl mx-auto px-4 flex justify-between items-center h-16">
-        <div className="flex items-center gap-8">
-          <Link href="/dashboard" className="text-xl font-bold">
-            Fiesta Recepción
-          </Link>
-          <nav className="hidden md:flex gap-6 text-sm">
-            <Link href="/dashboard">Dashboard</Link>
-            {isAdmin && <Link href="/events">Eventos</Link>}
-            {isAdmin && <Link href="/tables">Mesas</Link>}
-            {isReception && <Link href="/invitations">Invitaciones</Link>}
-            {isViewer && <Link href="/ocupacion">Ocupación</Link>}
-            {isViewer && <Link href="/mapa-sillas">Sillas</Link>}
-            {isAdmin && <Link href="/mapa-editor">Editor</Link>}
-            {isAdmin && <Link href="/configuracion">Configuración</Link>}
-            {isAdmin && <Link href="/usuarios">Usuarios</Link>}
-            {isReception && (
-              <Link href="/scan" className="text-green-600 font-medium">
-                Escáner
-              </Link>
-            )}
-          </nav>
-        </div>
+    <AppNav
+      links={links}
+      logoutButton={
         <form action={logout}>
-          <button type="submit" className="text-sm text-gray-600 hover:text-gray-900">
+          <button type="submit" className="text-sm text-gray-600 hover:text-gray-900 py-2">
             Cerrar sesión
           </button>
         </form>
-      </div>
-    </header>
+      }
+    />
   );
 }
 
@@ -59,7 +54,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       <Suspense fallback={<div className="h-16 bg-white border-b" />}>
         <AdminNav />
       </Suspense>
-      <main className="max-w-7xl mx-auto px-4 py-8">{children}</main>
+      <main className="w-full max-w-7xl mx-auto px-3 sm:px-4 py-5 sm:py-8">{children}</main>
+      <UiEnhancer />
     </div>
   );
 }

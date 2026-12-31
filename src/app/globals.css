@@ -83,4 +83,96 @@ button:active {
     top: 0;
     width: 100%;
   }
+
+/*  adicional */ 
+
+
+/* Botones − y + en campos de cantidad */
+input[data-stepper] {
+  padding-right: 96px;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+input[data-stepper]::-webkit-inner-spin-button,
+input[data-stepper]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.stepper {
+  position: absolute;
+  right: 4px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.stepper button {
+  width: 40px;
+  height: calc(100% - 8px);
+  border-radius: 6px;
+  background: #eef2ff;
+  color: #4338ca;
+  font-size: 20px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+/* QR y tablas */
+.print-area canvas {
+  max-width: 100%;
+  height: auto !important;
+}
+.print-area code {
+  overflow-wrap: anywhere;
+}
+main div:has(> table) {
+  overflow-x: auto;
+}
+
+/* Celular y tableta pequeña */
+@media screen and (max-width: 767px) {
+  input, select, textarea {
+    font-size: 16px; /* evita el zoom automático en iPhone */
+    max-width: 100%;
+  }
+  main h1 { font-size: 1.25rem; overflow-wrap: anywhere; }
+  main .p-6, main .p-8 { padding: 1rem; }
+  main .gap-6 { gap: 1rem; }
+  main .mb-8 { margin-bottom: 1.25rem; }
+  main .flex:not(.flex-col):not(.absolute):not(.absolute *) {
+    flex-wrap: wrap;
+    row-gap: 0.5rem;
+  }
+
+  /* Cada fila de una tabla se vuelve tarjeta */
+  table[data-cards],
+  table[data-cards] tbody,
+  table[data-cards] tr { display: block; width: 100%; }
+  table[data-cards] thead { display: none; }
+  table[data-cards] tr { padding: 0.75rem 1rem; }
+  table[data-cards] td[data-label] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    padding: 0.35rem 0;
+    text-align: right;
+    border: 0;
+  }
+  table[data-cards] td[data-label] > * { margin: 0; }
+  table[data-cards] td[data-label]::before {
+    content: attr(data-label);
+    margin-right: auto;
+    font-weight: 600;
+    color: #4b5563;
+    text-transform: none;
+  }
+
+  /* Escáner */
+  body > .max-w-lg { padding: 1.25rem 1rem; }
+}
+
+
+
+
 }
